@@ -1,7 +1,7 @@
-# MeditronFO: code and results for *Fully Open Meditron*
+# MeditronFO: code and results
 
 This repository holds what is needed to reproduce the paper
-[*Fully Open Meditron: An Auditable Pipeline for Clinical LLMs*](https://arxiv.org/abs/2605.16215): the data pipeline that builds
+[*MeditronFO: An Auditable Pipeline for Clinical LLMs*](https://arxiv.org/abs/2605.16215): the data pipeline that builds
 the training corpus, the training configs, the evaluations, and the scripts that turn the saved per-item
 outputs of every reported run into the paper's figures and tables, together with those scripts' outputs
 (every number in the paper can be checked against them).
