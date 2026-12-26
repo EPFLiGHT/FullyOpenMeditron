@@ -30,7 +30,7 @@ rng = np.random.default_rng(0)
 
 EVAL = ROOT / "eval_results"
 HB = ROOT / "healthbench/results"
-AM = ROOT / "auto_moove/results/unanimous576"      # AutoMOOVE runs (auto_moove.py outputs)
+AM = ROOT / "auto_moove/results/unanimous576_nosys"      # AutoMOOVE runs (auto_moove.py outputs)
 TAG = ""
 TASKS = ("medmcqa_g", "medqa_g", "pubmedqa_g", "medxpertqa_g")
 MOOVE = ("clinical_soundness", "safety", "contextual_fit", "appropriate_confidence", "clarity_completeness")

@@ -811,26 +811,37 @@ OFF_PAPER = {
     "ref_gptoss_120b": (0, -18, "center"),
 }
 
+# the label moves Figure 1 needs at print-size text (k > 1): the larger labels otherwise collide
+OFF_PAPER_K = {
+    "meditronFO_gptoss_8b": (-8, 0, "right"), "base_gemma3_4b_it": (-6, 24, "left"),
+    "ref_medgemma4b": (0, 11, "center"), "ref_aloe_beta_8b": (12, -13, "right"),
+    "base_llama31_70b_instruct": (8, -3, "left"), "ref_aloe_beta_70b": (9, 0, "left"),
+    "base_olmo32b_sft": (0, -12, "center"),
+}
 
-def fig_paper(scores, out, gpt5=None):   # gpt5=62.6 draws the OpenAI-graded GPT-5 line (not comparable, App. H.1)
+
+def fig_paper(scores, out, gpt5=None, k=1.27):   # gpt5=62.6 draws the OpenAI-graded GPT-5 line (not comparable, App. H.1)
     """The paper's Figure 1: filled markers coloured by openness, circles before and stars after
     finetuning (MeditronFO and the earlier medical models), grey arrows from each base to its
     MeditronFO finetune, and the Pareto frontiers of the open-weight and the fully-open models as
-    straight segments. No intervals: they are in the appendix."""
+    straight segments. No intervals: they are in the appendix. k scales the text: the figure prints
+    at 0.66 of its size (5.5 in text width), so k=1.27 puts the model labels at 7 pt in print."""
     models, _ = plotted_models(scores)
     nudge = {**NUDGE_D_EXTRA, "base_medgemma27b": 1.08}
     xof = lambda r: models[r][1] * nudge.get(r, 1)
-    fig, ax = plt.subplots(figsize=(8.4, 4.3))
+    fig, ax = plt.subplots(figsize=(8.4, 4.4))
+    off = {**OFF_PAPER, **OFF_PAPER_K} if k > 1 else OFF_PAPER
     xlim, ylim = (3.1, 200), (15, 65)
     ax.set_xscale("log")
     ax.set_xlim(*xlim)
     ax.set_ylim(*ylim)
     ax.set_xticks(sorted({m[1] for m in models.values()}))
     ax.set_xticks([], minor=True)
-    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:g}B"))
-    ax.tick_params(labelsize=10)
-    ax.set_xlabel("Parameters (log scale)", fontsize=12, fontweight="bold")
-    ax.set_ylabel("HealthBench full (%)", fontsize=12, fontweight="bold")
+    ax.xaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(
+        lambda v, _: "" if k > 1 and v in (9, 27) else f"{v:g}B"))   # at k > 1, 8B|9B and 27B|32B collide
+    ax.tick_params(labelsize=10 * k)
+    ax.set_xlabel("Parameters (log scale)", fontsize=11 * k, fontweight="bold")
+    ax.set_ylabel("HealthBench full (%)", fontsize=11 * k, fontweight="bold")
     ax.grid(axis="y", color="#e6e6e6", lw=0.8, zorder=0)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
@@ -847,22 +858,29 @@ def fig_paper(scores, out, gpt5=None):   # gpt5=62.6 draws the OpenAI-graded GPT
         star = role in ("fo", "med")
         ax.scatter(xof(run), scores[run], s=200 if star else 75, marker="*" if star else "o", color=c,
                    edgecolor="white", linewidth=0.6, zorder=5)
-        dx, dy, ha = OFF_PAPER.get(run, OFF_D_DEFAULT)
-        ax.annotate(gptoss_name(run, name), (xof(run), scores[run]), xytext=(dx, dy),
-                    textcoords="offset points", ha=ha, va="center", fontsize=8.5, color=INK,
+        dx, dy, ha = off.get(run, OFF_D_DEFAULT)
+        text = gptoss_name(run, name)
+        if k > 1 and run == "meditronFO_gptoss_8b":      # two lines, so it fits left of its star
+            text = text.replace("-MeditronFO", "-\nMeditronFO")
+        ax.annotate(text, (xof(run), scores[run]), xytext=(dx, dy), multialignment=ha,
+                    textcoords="offset points", ha=ha, va="center", fontsize=8.5 * k, color=INK,
                     fontweight="bold" if role == "fo" else "normal", zorder=6)
 
     if gpt5 is not None:
         ax.axhline(gpt5, color=CLOSED, lw=1.5, zorder=1)
         ax.text(xlim[0] * 1.03, gpt5 + 0.5, f"GPT-5 thinking, {gpt5} (OpenAI-reported, OpenAI grader)",
-                color=CLOSED, fontsize=9.5, va="bottom")
+                color=CLOSED, fontsize=9.5 * k, va="bottom")
 
     dot = lambda c, m="o", ms=8: Line2D([], [], marker=m, ls="", mfc=c, mec=c, ms=ms)
     h = [dot(FULLY), dot(OPENW), dot(INK), dot(INK, "*", 11), Line2D([], [], color=FULLY, lw=2),
          Line2D([], [], marker="$\\uparrow$", ls="", color="#9a9a9a", ms=10)]
     labs = ["Fully open", "Open weight", "Before fine-tuning", "After fine-tuning",
             "Best-performing frontier", "Fine-tuning gain"]
-    ax.legend(h, labs, loc="lower right", fontsize=8, framealpha=0.95, edgecolor="#d0d0d0")
+    if k > 1:     # above the axes: inside, the print-size legend covers the frontier and labels
+        ax.legend(h, labs, loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=3, fontsize=8.5 * k,
+                  frameon=False, handletextpad=0.3, columnspacing=1.5)
+    else:
+        ax.legend(h, labs, loc="lower right", fontsize=8.5 * k, framealpha=0.95, edgecolor="#d0d0d0")
     fig.tight_layout()
     fig.savefig(out, bbox_inches="tight")
     fig.savefig(out.with_suffix(".png"), dpi=150, bbox_inches="tight")

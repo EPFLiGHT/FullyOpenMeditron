@@ -1,0 +1,121 @@
+{
+ "full_moove": "data/moove/full_moove.jsonl",
+ "judge": "google/gemma-4-31B-it",
+ "models": {
+  "a70_base": {
+   "path": "swiss-ai/Apertus-70B-Instruct-2509",
+   "tp": 2
+  },
+  "a70_mfo": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_16n",
+   "tp": 2
+  },
+  "olmo_base": {
+   "path": "allenai/OLMo-2-0325-32B-SFT"
+  },
+  "olmo_mfo": {
+   "path": "$SCRATCH/meditronfo/models/olmo_2_32b_meditronFO_gptoss_v1"
+  },
+  "e22_base": {
+   "path": "utter-project/EuroLLM-22B-Instruct-2512"
+  },
+  "e22_mfo": {
+   "path": "$SCRATCH/meditronfo/models/euro_llm_22b_meditronFO_gptoss_v1"
+  },
+  "a8_base": {
+   "path": "swiss-ai/Apertus-8B-Instruct-2509"
+  },
+  "a8_mfo": {
+   "path": "$SCRATCH/meditronfo/models/apertus_8b_meditronFO_gptoss_v1"
+  },
+  "e9_base": {
+   "path": "utter-project/EuroLLM-9B-Instruct"
+  },
+  "e9_mfo": {
+   "path": "$SCRATCH/meditronfo/models/euro_llm_9b_meditronFO_gptoss_v1"
+  },
+  "medgemma": {
+   "path": "google/medgemma-27b-text-it"
+  },
+  "gemma_mfo": {
+   "path": "$SCRATCH/meditronfo/models/gemma_3_27b_meditronFO_gptoss_v1"
+  },
+  "a70_no_curated": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_curated_qa",
+   "tp": 2
+  },
+  "a70_no_synqa": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_synthetic_qa",
+   "tp": 2
+  },
+  "a70_no_guidelines": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_guidelines_qa",
+   "tp": 2
+  },
+  "a70_no_vignettes": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_synthetic_moove",
+   "tp": 2
+  }
+ },
+ "pairs": {
+  "p_a70": [
+   "a70_base",
+   "a70_mfo"
+  ],
+  "p_olmo": [
+   "olmo_base",
+   "olmo_mfo"
+  ],
+  "p_e22": [
+   "e22_base",
+   "e22_mfo"
+  ],
+  "p_a8": [
+   "a8_base",
+   "a8_mfo"
+  ],
+  "p_e9": [
+   "e9_base",
+   "e9_mfo"
+  ],
+  "p_medgemma": [
+   "medgemma",
+   "gemma_mfo"
+  ],
+  "abl_no_curated": [
+   "a70_base",
+   "a70_no_curated"
+  ],
+  "abl_no_synqa": [
+   "a70_base",
+   "a70_no_synqa"
+  ],
+  "abl_no_guidelines": [
+   "a70_base",
+   "a70_no_guidelines"
+  ],
+  "abl_no_vignettes": [
+   "a70_base",
+   "a70_no_vignettes"
+  ]
+ },
+ "stages": [
+  {
+   "judge": [
+    "val"
+   ]
+  },
+  {
+   "gen": [
+    "a8_base",
+    "a8_mfo"
+   ]
+  },
+  {
+   "judge": [
+    "p_a8"
+   ]
+  }
+ ],
+ "limit": 64
+}

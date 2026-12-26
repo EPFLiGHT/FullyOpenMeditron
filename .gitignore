@@ -10,3 +10,6 @@ eval_results/
 data/*
 !data/corpora.yaml
 decontamination/data/
+# verdicts of meta_eval_judges.py (rows of the meta-evaluation set)
+healthbench/meta_eval/*.jsonl
+healthbench/meta_eval/*.timing.json

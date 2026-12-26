@@ -7,6 +7,9 @@
 #   ablations8b  the four Apertus-8B corpus ablations against Apertus-8B-Instruct (winner + moove_pref, Gemma-4)
 #   ablations70b the four Apertus-70B corpus ablations against Apertus-70B-Instruct (the same), after the
 #                default mode's Apertus-70B chain (AFTER=<job id>) and their training (launch.sh components70)
+#   onlycurated  Apertus-8B and Apertus-70B trained on Curated QA alone against the Instruct model of the same
+#                size (winner + moove_pref, Gemma-4), after their training (launch.sh onlycurated); AFTER=<job id>
+#                as for ablations70b
 #
 # The answer cache is a single-writer shelve: jobs that share a model run one after another (afterany,
 # so one failure does not strand the rest of its chain). The first job of a chain generates both models'
@@ -14,14 +17,14 @@
 # so both MedGemma pairs are judged against the same answers. Muse-Glimmer and Nemotron judge from the
 # cache in the vLLM 0.30 container.
 #
-# usage (from the repo root): bash axolotl_config/teacher_ablation/launch_automoove.sh [all|ablations8b|ablations70b]
+# usage (from the repo root): bash axolotl_config/teacher_ablation/launch_automoove.sh [all|ablations8b|ablations70b|onlycurated]
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 mkdir -p logs
 
 XAV=$SCRATCH/meditronfo/models
 HF=swiss-ai
-U=auto_moove/results/unanimous576
+U=auto_moove/results/unanimous576_nosys
 export AUTO_MOOVE_CACHE_ROOT=$SCRATCH/meditronfo/auto_moove_cache
 J030=$PWD/container/vllm_030.toml
 
@@ -96,6 +99,14 @@ ablations70b)
         job "n-70b_no_$part-pref" "$m" "$HF/Apertus-70B-Instruct-2509" g4 pref
     done
     ;;
+onlycurated)
+    for size in 8b 70b; do
+        LAST=${AFTER:-}
+        m=$XAV/apertus_${size}_meditronFO_gptoss_v1_only_curated_qa
+        job "n-${size}_only_curated_qa-win"  "$m" "$HF/Apertus-${size^^}-Instruct-2509" g4 win
+        job "n-${size}_only_curated_qa-pref" "$m" "$HF/Apertus-${size^^}-Instruct-2509" g4 pref
+    done
+    ;;
 all)
     M70=$XAV/apertus_70b_meditronFO_gptoss_v1_16n
     MGEM=$XAV/gemma_3_27b_meditronFO_gptoss_v1
@@ -121,5 +132,5 @@ all)
     echo "Apertus-70B chain ends with job $A_LAST (pass AFTER=$A_LAST to the ablations70b mode)"
     ;;
 *)
-    sed -n '2,17p' "$0"; exit 1 ;;
+    sed -n '2,20p' "$0"; exit 1 ;;
 esac

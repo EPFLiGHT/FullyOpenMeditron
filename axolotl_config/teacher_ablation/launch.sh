@@ -11,6 +11,8 @@
 #   replicates   the Apertus-70B *_normal copies (8 nodes, normal partition): second run per teacher
 #   components   Apertus-8B on the gpt-oss corpus minus one training set, medbench
 #   components70 the same on Apertus-70B (8 nodes, normal), with HealthBench full
+#   onlycurated  Apertus-8B (2 nodes) and Apertus-70B (8 nodes) on Curated QA alone, normal partition,
+#                with medbench and HealthBench full
 #   bases        OLMo-2-32B-SFT, Gemma-3-27B-IT, EuroLLM-22B-Instruct and EuroLLM-9B-Instruct
 #   iclr         medbench and HealthBench of the untrained bases, MedGemma-27B and the 8B ablations
 #   hb M L       HealthBench of model M under label L (HB_SUBSETS picks subsets)
@@ -157,6 +159,16 @@ components70)
         evals "apertus_70b_meditronFO_gptoss_v1_no_$part" "meditronFO_gptoss_70b_no_$part"
     done
     ;;
+onlycurated)
+    # The corpus without its three generated sets, at 8B and 70B. AutoMOOVE runs:
+    # launch_automoove.sh onlycurated, after the training jobs.
+    PREEMPT=(--partition normal --time 11:59:00)
+    train apertus_8b_meditronFO_gptoss_v1_only_curated_qa --nodes 2
+    train apertus_70b_meditronFO_gptoss_v1_only_curated_qa --nodes 8
+    export HB_SUBSETS="${HB_SUBSETS:-full}"
+    evals apertus_8b_meditronFO_gptoss_v1_only_curated_qa meditronFO_gptoss_8b_only_curated_qa
+    evals apertus_70b_meditronFO_gptoss_v1_only_curated_qa meditronFO_gptoss_70b_only_curated_qa
+    ;;
 bases)
     # 16 nodes, not 8: both OOMed at step 1 on 8 (see the configs)
     train olmo_2_32b_meditronFO_gptoss_v1 --nodes 16
@@ -242,5 +254,5 @@ openweights)
     HB_MODEL_ARGS=()
     ;;
 *)
-    sed -n '2,36p' "$0"; exit 1 ;;
+    sed -n '2,29p' "$0"; exit 1 ;;
 esac

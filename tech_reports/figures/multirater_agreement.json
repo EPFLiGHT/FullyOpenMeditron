@@ -1,0 +1,281 @@
+{
+ "All": {
+  "pairs": 1325,
+  "unanimous": 576,
+  "clinician": {
+   "kappa": 0.309,
+   "ci95": [
+    0.267,
+    0.35
+   ],
+   "agreement": 0.58,
+   "n": 2748
+  },
+  "judge": {
+   "kappa": 0.361,
+   "ci95": [
+    0.322,
+    0.4
+   ],
+   "agreement": 0.616,
+   "n": 2748
+  },
+  "judge_unanimous": {
+   "kappa": 0.595,
+   "ci95": [
+    0.532,
+    0.655
+   ],
+   "agreement": 0.771,
+   "n": 1363
+  }
+ },
+ "Meditron3-70B": {
+  "pairs": 785,
+  "unanimous": 332,
+  "clinician": {
+   "kappa": 0.291,
+   "ci95": [
+    0.233,
+    0.342
+   ],
+   "agreement": 0.575,
+   "n": 1677
+  },
+  "judge": {
+   "kappa": 0.364,
+   "ci95": [
+    0.311,
+    0.417
+   ],
+   "agreement": 0.625,
+   "n": 1677
+  },
+  "judge_unanimous": {
+   "kappa": 0.627,
+   "ci95": [
+    0.543,
+    0.698
+   ],
+   "agreement": 0.798,
+   "n": 803
+  }
+ },
+ "Meditron-DPO": {
+  "pairs": 442,
+  "unanimous": 201,
+  "clinician": {
+   "kappa": 0.338,
+   "ci95": [
+    0.266,
+    0.405
+   ],
+   "agreement": 0.609,
+   "n": 896
+  },
+  "judge": {
+   "kappa": 0.449,
+   "ci95": [
+    0.384,
+    0.512
+   ],
+   "agreement": 0.685,
+   "n": 896
+  },
+  "judge_unanimous": {
+   "kappa": 0.671,
+   "ci95": [
+    0.572,
+    0.76
+   ],
+   "agreement": 0.823,
+   "n": 497
+  }
+ },
+ "GPT-4o": {
+  "pairs": 258,
+  "unanimous": 136,
+  "clinician": {
+   "kappa": 0.374,
+   "ci95": [
+    0.276,
+    0.464
+   ],
+   "agreement": 0.626,
+   "n": 532
+  },
+  "judge": {
+   "kappa": 0.424,
+   "ci95": [
+    0.336,
+    0.51
+   ],
+   "agreement": 0.665,
+   "n": 532
+  },
+  "judge_unanimous": {
+   "kappa": 0.657,
+   "ci95": [
+    0.535,
+    0.76
+   ],
+   "agreement": 0.808,
+   "n": 297
+  }
+ },
+ "Gemini-2.0-Flash": {
+  "pairs": 219,
+  "unanimous": 101,
+  "clinician": {
+   "kappa": 0.327,
+   "ci95": [
+    0.232,
+    0.423
+   ],
+   "agreement": 0.585,
+   "n": 429
+  },
+  "judge": {
+   "kappa": 0.385,
+   "ci95": [
+    0.294,
+    0.469
+   ],
+   "agreement": 0.627,
+   "n": 429
+  },
+  "judge_unanimous": {
+   "kappa": 0.596,
+   "ci95": [
+    0.461,
+    0.72
+   ],
+   "agreement": 0.78,
+   "n": 227
+  }
+ },
+ "MedGemma-27B": {
+  "pairs": 171,
+  "unanimous": 75,
+  "clinician": {
+   "kappa": 0.284,
+   "ci95": [
+    0.156,
+    0.404
+   ],
+   "agreement": 0.561,
+   "n": 346
+  },
+  "judge": {
+   "kappa": 0.381,
+   "ci95": [
+    0.263,
+    0.486
+   ],
+   "agreement": 0.616,
+   "n": 346
+  },
+  "judge_unanimous": {
+   "kappa": 0.605,
+   "ci95": [
+    0.429,
+    0.764
+   ],
+   "agreement": 0.756,
+   "n": 176
+  }
+ },
+ "DeepSeek-V3": {
+  "pairs": 160,
+  "unanimous": 74,
+  "clinician": {
+   "kappa": 0.343,
+   "ci95": [
+    0.227,
+    0.458
+   ],
+   "agreement": 0.597,
+   "n": 308
+  },
+  "judge": {
+   "kappa": 0.434,
+   "ci95": [
+    0.32,
+    0.542
+   ],
+   "agreement": 0.656,
+   "n": 308
+  },
+  "judge_unanimous": {
+   "kappa": 0.593,
+   "ci95": [
+    0.418,
+    0.767
+   ],
+   "agreement": 0.764,
+   "n": 165
+  }
+ },
+ "Llama-3.3-70B": {
+  "pairs": 144,
+  "unanimous": 63,
+  "clinician": {
+   "kappa": 0.35,
+   "ci95": [
+    0.223,
+    0.461
+   ],
+   "agreement": 0.585,
+   "n": 282
+  },
+  "judge": {
+   "kappa": 0.309,
+   "ci95": [
+    0.189,
+    0.427
+   ],
+   "agreement": 0.582,
+   "n": 282
+  },
+  "judge_unanimous": {
+   "kappa": 0.463,
+   "ci95": [
+    0.259,
+    0.645
+   ],
+   "agreement": 0.699,
+   "n": 146
+  }
+ },
+ "Claude-3.7-Sonnet": {
+  "pairs": 133,
+  "unanimous": 58,
+  "clinician": {
+   "kappa": 0.319,
+   "ci95": [
+    0.182,
+    0.443
+   ],
+   "agreement": 0.582,
+   "n": 249
+  },
+  "judge": {
+   "kappa": 0.27,
+   "ci95": [
+    0.143,
+    0.39
+   ],
+   "agreement": 0.558,
+   "n": 249
+  },
+  "judge_unanimous": {
+   "kappa": 0.474,
+   "ci95": [
+    0.268,
+    0.665
+   ],
+   "agreement": 0.705,
+   "n": 139
+  }
+ }
+}

@@ -20,7 +20,7 @@ model resamples them once for both.
 import os
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "4")   # login node: 48 BLAS threads fail to spawn
 
-import glob, json
+import glob, json, sys
 from pathlib import Path
 
 import numpy as np
@@ -116,7 +116,12 @@ def main():
         res[f"{k}_70b"]["mean_vs_full"] = interval(d[idx].mean(1), d.mean())
     json.dump(res, open(HERE / "iclr_pref.json", "w"), indent=1)
     table(res)
-    figure(res, "iclr_pref_paper", F.PAPER, ablations=False)
+    figures(res)
+
+
+def figures(res):
+    with plt.rc_context(F.PAPER_RC):
+        figure(res, "iclr_pref_paper", F.PAPER, ablations=False)
     figure_combined(res)
 
 
@@ -159,7 +164,8 @@ def figure(res, name="iclr_pref", out=None, ablations=True):
     ys = [i if i < nb else i + 0.6 for i in range(len(rows))]     # a gap before the ablations
     vals = [x for k, _ in rows for c, _ in crit for x in res[k][c]["rate"][1:]]
     lo, hi = 5 * np.floor(min(vals) / 5) - 1, 5 * np.ceil(max(vals) / 5) + 1
-    fig, axes = plt.subplots(1, len(crit), figsize=(7.0, 0.8 + 0.27 * len(rows)), sharey=True, sharex=True)
+    paper = out == F.PAPER        # printed width, print-size text
+    fig, axes = plt.subplots(1, len(crit), figsize=(5.4 if paper else 7.0, 0.9 + 0.27 * len(rows)), sharey=True, sharex=True)
     for ax, (c, title) in zip(axes, crit):
         ax.axvline(50, color=F.MUTED, lw=1, ls=(0, (3, 2)), zorder=1)
         for y, (k, _) in zip(ys, rows):
@@ -172,9 +178,12 @@ def figure(res, name="iclr_pref", out=None, ablations=True):
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
         ax.set_xlim(lo, hi)
-        ax.set_xticks(range(int(lo) + 10 - int(lo) % 10, int(hi) + 1, 10))
+        step = 20 if paper else 10
+        ax.set_xticks(range(int(lo) + step - int(lo) % step, int(hi) + 1, step))
+        if paper:
+            title = title.replace("Clarity &\ncompleteness", "Clarity &\ncomplet.")
         ax.set_title(title, loc="left", color=F.INK, fontweight="bold" if c == "mean" else None)
-        ax.tick_params(axis="x", labelsize=6.5)
+        ax.tick_params(axis="x", labelsize=7 if paper else 6.5)
         if nb < len(rows):
             ax.axhline(nb - 0.2, color=F.GRID, lw=0.8)
     # no axis label: the caption says what the x axis is
@@ -236,7 +245,7 @@ def figure_combined(res, name="iclr_automoove_combined", out=None):
     base = [(k, lab) for k, lab, *_ in PAIRS if k in res]
     medg = [("gemma27b_medgemma", "Gemma-3-27B"), ("apertus70b_medgemma", "Apertus-70B")]
     wtl = F.CI["wtl"]
-    gap = 0.8                     # rows between the base pairs and the MedGemma pairs, for their label
+    gap = 1.3                     # rows between the base pairs and the MedGemma pairs, for their label
     y_med = [len(base) + gap + i for i in range(len(medg))]
     n_all = y_med[-1] + 1         # rows of the Overall panel
 
@@ -245,7 +254,7 @@ def figure_combined(res, name="iclr_automoove_combined", out=None):
         return np.array([r["win"], r["tie"], r["loss"]]) / (r["win"] + r["tie"] + r["loss"]) * 100
 
     colours = ((F.C1, "white"), (F.C3, F.INK), (F.C2, "white"))
-    fig = plt.figure(figsize=(7.0, 0.75 + 0.23 * n_all))
+    fig = plt.figure(figsize=(5.5, 0.85 + 0.25 * n_all))   # printed width: sizes below are print sizes
     # hspace 0: the criterion panels end after the base pairs, the Overall panel spans both rows
     gs = fig.add_gridspec(2, len(crit), width_ratios=[1.35] + [1] * (len(crit) - 1),
                           height_ratios=[len(base), n_all - len(base)], hspace=0, wspace=0.22)
@@ -255,8 +264,8 @@ def figure_combined(res, name="iclr_automoove_combined", out=None):
             left = 0
             for x, (col, tc) in zip(share(k, c), colours):
                 ax.barh(y, x, left=left, height=0.7, color=col, edgecolor="white", lw=0.6, zorder=2)
-                if x >= 13:
-                    ax.text(left + x / 2, y, f"{x:.0f}", ha="center", va="center", color=tc, fontsize=6)
+                if x >= 20:
+                    ax.text(left + x / 2, y, f"{x:.0f}", ha="center", va="center", color=tc, fontsize=7)
                 left += x
         for block in blocks:          # the 50% line per block of rows, not across the gap
             ax.plot([50, 50], [block[0] - 0.5, block[-1] + 0.5], color=F.INK, lw=0.6, ls=(0, (2, 2)), zorder=3,
@@ -265,15 +274,17 @@ def figure_combined(res, name="iclr_automoove_combined", out=None):
         ax.tick_params(axis="y", length=0)
         ax.set_xlim(0, 100)
         ax.set_xticks([0, 50, 100])
-        ax.tick_params(axis="x", labelsize=6.5)
-        ax.set_title(title, loc="left", color=F.INK, fontsize=7, fontweight="bold" if c == "overall" else None)
+        ax.tick_params(axis="x", labelsize=7)
+        for lab, ha in zip(ax.get_xticklabels(), ("left", "center", "right")):   # neighbours' 100 and 0 apart
+            lab.set_horizontalalignment(ha)
+        ax.set_title(title, loc="left", color=F.INK, fontsize=7.5, fontweight="bold" if c == "overall" else None)
 
     ax = fig.add_subplot(gs[:, 0])
     ys = list(range(len(base))) + y_med
     bars(ax, base + medg, ys, "overall", crit[0][1], [ys[:len(base)], y_med])
     ax.set_ylim(n_all - 0.5, -0.5)
     ax.set_yticks(ys, [lab for _, lab in base + medg])
-    ax.text(0, len(base) - 0.5 + gap / 2, "vs MedGemma-27B", fontsize=6.5, color=F.INK2, style="italic",
+    ax.text(0, len(base) - 0.5 + gap * 0.72, "vs MedGemma-27B", fontsize=7, color=F.INK2, style="italic",
             ha="left", va="center")
     for j, (c, title) in enumerate(crit[1:], 1):
         ax = fig.add_subplot(gs[0, j])
@@ -285,4 +296,7 @@ def figure_combined(res, name="iclr_automoove_combined", out=None):
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["figures"]:     # redraw from iclr_pref.json, without the AutoMOOVE runs
+        figures(json.load(open(HERE / "iclr_pref.json")))
+    else:
+        main()

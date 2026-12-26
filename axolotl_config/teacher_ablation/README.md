@@ -30,10 +30,15 @@ wall-clock time is reported in the appendix compute table.
 | 70B without Synthetic QA | `apertus_70b_meditronFO_gptoss_v1_no_synthetic_qa` | 8 | components70 | 3523364 | `meditronFO_gptoss_70b_no_synthetic_qa` |
 | 70B without Guidelines QA | `apertus_70b_meditronFO_gptoss_v1_no_guidelines_qa` | 8 | components70 | 3523918 | `meditronFO_gptoss_70b_no_guidelines_qa` |
 | 70B without synthetic MOOVE | `apertus_70b_meditronFO_gptoss_v1_no_synthetic_moove` | 8 | components70 | 3523368 | `meditronFO_gptoss_70b_no_synthetic_moove` |
+| 8B, Curated QA only | `apertus_8b_meditronFO_gptoss_v1_only_curated_qa` | 2 | onlycurated | 3533612 | `meditronFO_gptoss_8b_only_curated_qa` |
+| 70B, Curated QA only | `apertus_70b_meditronFO_gptoss_v1_only_curated_qa` | 8 | onlycurated | 3533614 | `meditronFO_gptoss_70b_only_curated_qa` |
 | OLMo-2-32B | `olmo_2_32b_meditronFO_gptoss_v1` | 16 | bases | 3468644 | `meditronFO_gptoss_olmo32b` |
 | Gemma-3-27B | `gemma_3_27b_meditronFO_gptoss_v1` | 16 | bases | 3470197 | `meditronFO_gptoss_gemma3_27b` |
 | EuroLLM-22B | `euro_llm_22b_meditronFO_gptoss_v1` | 8 | bases | 3467273 | `meditronFO_gptoss_euro22b` |
 | EuroLLM-9B | `euro_llm_9b_meditronFO_gptoss_v1` | 2 | bases | 3467275 | `meditronFO_gptoss_euro9b` |
+
+The checkpoint of the 70B Curated-QA-only run no longer exists; its scores are in
+`tech_reports/figures/curated_qa_only.json`.
 
 ## Results
 
@@ -45,7 +50,7 @@ wall-clock time is reported in the appendix compute table.
   generated with the Qwen3-30B grade first and regraded by Gemma-4-31B (`launch.sh hb`); labels in
   `HBNAME` in `iclr_clean_ci.py`. `healthbench.py` drops the oldest exchanges of a conversation that does
   not leave `--max-tokens` of room in a model's context.
-- **AutoMOOVE** (`launch_automoove.sh`): `auto_moove/results/unanimous576/`, the unanimous-576 set, no
+- **AutoMOOVE** (`launch_automoove.sh`): `auto_moove/results/unanimous576_nosys/`, the unanimous-576 set, no
   system prompt on the answer models, winner rubric with log-prob scoring and per-criterion preference
   (`moove_pref`), both answer orders; judges Gemma-4-31B, Qwen3.8-27B and Muse-Glimmer-30B (Nemotron as
   well against MedGemma). OLMo-2-32B-SFT and EuroLLM-9B have a 4096-token context, so their pairs cap

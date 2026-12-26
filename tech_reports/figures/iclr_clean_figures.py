@@ -27,7 +27,7 @@ import numpy as np
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[1]
 CI = json.load(open(OUT / "iclr_clean_ci.json"))
-AM = ROOT / "auto_moove/results/unanimous576"      # AutoMOOVE runs, as in iclr_clean_ci.py
+AM = ROOT / "auto_moove/results/unanimous576_nosys"      # AutoMOOVE runs, as in iclr_clean_ci.py
 TAG = ""
 # log-prob judges against the physicians with an answer-order flip counted as a tie, the rule of the win
 # rates (25 September). False: both orders averaged, the figures before that.
@@ -46,6 +46,12 @@ plt.rcParams.update({
     "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6, "axes.axisbelow": True,
     "legend.frameon": False, "lines.linewidth": 1.5,
 })
+
+
+# the paper's figures are drawn at their printed width (ICLR text width 5.5 in), so these sizes are
+# the printed sizes: nothing below 7 pt
+PAPER_RC = {"font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "xtick.labelsize": 7,
+            "ytick.labelsize": 7.5, "legend.fontsize": 7.5}
 
 
 def save(fig, name, out=OUT):
@@ -149,9 +155,8 @@ def judge_validation_paper():
     if ORDER_FLIP_TIES:
         jo.update(CI["judge_overall_flip"])
     judges = [j for j in judges if j[0] in jo]
-    with plt.rc_context({"font.size": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "axes.labelsize": 6.8,
-                         "legend.fontsize": 6.5}):
-        fig, (a, b) = plt.subplots(1, 2, figsize=(5.5, 1.95), gridspec_kw={"width_ratios": [1, 1]})
+    with plt.rc_context(PAPER_RC | {"legend.fontsize": 7}):
+        fig, (a, b) = plt.subplots(1, 2, figsize=(5.0, 2.3), gridspec_kw={"width_ratios": [1, 1]})
         for key, off, c, lab in (("ties", -0.15, C1, "with ties"), ("noties", 0.15, C2, "no ties")):
             for i, (tag, _) in enumerate(judges):
                 point(a, jo[tag][key]["kappa"], i + off, c, label=lab if i == 0 else None, ms=4)
@@ -174,13 +179,14 @@ def judge_validation_paper():
         rows_axis(b, crit)
         b.set_xlim(0.1, 0.75)
         b.set_xlabel(r"$\kappa$ per MOOVE criterion")
-        b.legend(loc="lower center", bbox_to_anchor=(0.4, 1.0), ncol=2, handletextpad=0.2, columnspacing=0.8)
+        b.legend(loc="lower center", bbox_to_anchor=(0.45, 1.0), ncol=1, handletextpad=0.2, labelspacing=0.15)
         fig.tight_layout(w_pad=1.0)
         save(fig, "judge_validation_paper", PAPER)
 
 
 # --- Table tab:judge_robustness -----------------------------------------------------------
-def judge_robustness():
+def judge_robustness(out=OUT):
+    """out=PAPER: the paper's copy, at the text width (call inside plt.rc_context(PAPER_RC))."""
     settings = [("default", "Both orders, threshold 0 (default)"), ("thr0.1", "Equal threshold 0.1"),
                 ("thr0.3", "Equal threshold 0.3"), ("flip_equal", "Order flip counts as Equal"),
                 ("ties_dropped", "Ties dropped"), ("ab", "AB only (MeditronFO first)"),
@@ -197,7 +203,7 @@ def judge_robustness():
               ("Muse-Glimmer-30B", "Muse-Glimmer-30B", C3, "D"),
               ("NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16", "Nemotron-3.5-Lightning", C4, "^")]
     offs = (-0.3, -0.1, 0.1, 0.3)
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.6), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(7.0, 3.6) if out == OUT else (5.3, 4.0), sharey=True)
     for ax, (key, model) in zip(axes, models):
         ax.axvline(50, color=MUTED, lw=1, ls=(0, (3, 2)), zorder=1)
         for (judge, name, c, mk), off in zip(judges, offs):
@@ -209,14 +215,24 @@ def judge_robustness():
         rows_axis(ax, [s_[1] for s_ in settings])
         ax.set_xlim(10, 100)
         ax.set_title(f"{model}\nagainst MedGemma-27B", loc="left", color=INK)
-        ax.set_xlabel("MeditronFO win rate, % (ties half; 95% CI)")
-    legend_top(fig, axes[0], x=0.6, ncol=4, title="judge:", title_fontsize=7.5)
+        if out == OUT:
+            ax.set_xlabel("MeditronFO win rate, % (ties half; 95% CI)")
+    if out != OUT:                # one label: two do not fit side by side at the text width
+        fig.supxlabel("MeditronFO win rate, % (ties half; 95% CI)", x=0.6, fontsize=7.5, color=INK2)
+    legend_top(fig, axes[0], x=0.6, ncol=4 if out == OUT else 2, title="judge:", title_fontsize=7.5)
     fig.tight_layout(w_pad=1.5)
-    save(fig, "iclr_judge_robustness")
+    save(fig, "iclr_judge_robustness", out)
 
 
 # --- Table tab:judge_robustness_humans ----------------------------------------------------
 def judge_robustness_humans(out=OUT, metric="kappa", legend="top"):
+    if out == PAPER:              # printed width, print-size text
+        with plt.rc_context(PAPER_RC):
+            return _judge_robustness_humans(out, metric, legend, paper=True)
+    return _judge_robustness_humans(out, metric, legend)
+
+
+def _judge_robustness_humans(out=OUT, metric="kappa", legend="top", paper=False):
     """tab:judge_robustness_humans: each judge's Cohen's kappa (or, metric="f1", macro-F1) with the physicians'
     unanimous verdict under the tie rules and answer orders of tab:judge_robustness, 576 pairs. Equal thresholds
     exist only for log-prob scoring; for generated verdicts the default already counts an order flip as Equal.
@@ -237,7 +253,8 @@ def judge_robustness_humans(out=OUT, metric="kappa", legend="top"):
     rh = CI["robustness_humans"]
     key = lambda scoring, slug: f"winner_{scoring}_" + ("majority" if slug == "majority" else f"bidir_{slug}")
     right = legend == "right"
-    fig, axes = plt.subplots(1, 2, figsize=(5.45, 3.6) if right else (7.0, 3.9), sharey=True)
+    size = ((3.95, 3.6) if right else (5.0, 4.0)) if paper else ((5.45, 3.6) if right else (7.0, 3.9))
+    fig, axes = plt.subplots(1, 2, figsize=size, sharey=True)
     handles = {}
     for ax, scoring, title in zip(axes, ("logprob", "generate"), ("Log-prob scoring", "Generated verdict")):
         present = [j for j in judges if key(scoring, j[0]) in rh]
@@ -285,19 +302,20 @@ def judge_robustness_humans(out=OUT, metric="kappa", legend="top"):
 
 
 # --- Table tab:medbench -------------------------------------------------------------------
-def medbench():
+def medbench(out=OUT, width=7.0, height=2.2, small=6.5):
+    """out=PAPER: the paper's Figure 4, drawn at the text width (call inside plt.rc_context(PAPER_RC))."""
     rows = [("apertus70b_gptoss", "Apertus-70B"), ("olmo32b_ft", "OLMo-2-32B"), ("euro22b_ft", "EuroLLM-22B"), ("apertus8b_gptoss", "Apertus-8B"),
             ("euro9b_ft", "EuroLLM-9B"), ("gemma27b_ft", "Gemma-3-27B")]
     mb = CI["medbench"]
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.2), sharey=True)
-    fig.subplots_adjust(wspace=0.55)
+    fig, axes = plt.subplots(1, 2, figsize=(width, height), sharey=True)
+    fig.subplots_adjust(wspace=0.55 if out == OUT else 0.95)
     for ax, metric, title, xl in zip(axes, ("mcqa", "hb"),
                                      ("Multiple-choice average (4 tasks)", "HealthBench full, Gemma-4-31B grader"),
                                      ((42, 69), (15, 60))):
         ref = mb["medgemma"][metric]
         ax.axvspan(ref[1], ref[2], color=BAND, lw=0, zorder=0)
         ax.axvline(ref[0], color=C2, lw=1, ls=(0, (3, 2)), zorder=1)
-        ax.text(ref[0], -0.75, "MedGemma-27B ", color=INK2, fontsize=7, ha="right", va="bottom")
+        ax.text(ref[0], -0.75, "MedGemma-27B ", color=INK2, fontsize=max(7, small), ha="right", va="bottom")
         for i, (k, _) in enumerate(rows):
             r = mb[k][metric]
             ax.plot([r["base"][0], r["ft"][0]], [i, i], color=C1, lw=1, alpha=0.35, zorder=1)
@@ -305,7 +323,7 @@ def medbench():
             point(ax, r["ft"], i, C1, label="+ MeditronFO" if i == 0 else None)
             # the MCQA gain is the draw of Table tab:medbench, so figure and table print the same interval
             delta = CI["tables"]["medbench_gain"][k] if metric == "mcqa" else r["delta"]
-            ax.text(1.02, i, "Δ " + fmt_ci(delta), va="center", fontsize=6.5, color=INK2,
+            ax.text(1.02, i, "Δ " + fmt_ci(delta), va="center", fontsize=small, color=INK2,
                     transform=ax.get_yaxis_transform())
         for sep in (2.5, 4.5):
             ax.axhline(sep, color=GRID, lw=0.8)
@@ -315,8 +333,7 @@ def medbench():
         ax.set_xlabel("accuracy / score, % (95% CI)")
         ax.set_title(title, loc="left", color=INK, pad=10)
     legend_top(fig, axes[0], x=0.5)
-    save(fig, "iclr_medbench")
-    shutil.copy(OUT / "iclr_medbench.pdf", PAPER)   # the tech report and the paper
+    save(fig, "iclr_medbench", out)
 
 
 # --- Table tab:general --------------------------------------------------------------------
@@ -432,8 +449,8 @@ def wtl_majority(key="majority_flip", name="iclr_wtl_majority", paper=False):
     ("<judge>|flip"). No legend and no axis label: the caption gives the colours and the scale.
     paper=True: the paper's Figure 5, at the ICLR text width (5.5 in) so it is not scaled down."""
     if paper:
-        with plt.rc_context({"font.size": 7, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5}):
-            return _wtl_majority(key, name, 4.25, 2.8, 6.5, PAPER)   # labels add ~1.25 in
+        with plt.rc_context(PAPER_RC):
+            return _wtl_majority(key, name, 3.55, 3.0, 7.5, PAPER)   # labels add ~1.7 in
     return _wtl_majority(key, name, 7.0, 3.6, 7.5, OUT)
 
 
@@ -454,7 +471,7 @@ def _wtl_majority(key, name, width, height, fs, out):
             for cnt, c, tc in ((r["win"], win_c, "white"), (r["tie"], tie_c, INK), (r["loss"], loss_c, "white")):
                 v = 100 * cnt / n
                 ax.barh(y, v, left=left, height=0.62, color=c, edgecolor="white", lw=0.8, zorder=2)
-                if v >= 6:
+                if v >= (6 if out == OUT else 9):
                     ax.text(left + v / 2, y, f"{v:.1f}%", ha="center", va="center", color=tc, fontsize=fs - 0.5)
                 left += v
             ax.text(101.5, y, base, va="center", ha="left", fontsize=fs, color=INK)
@@ -549,8 +566,8 @@ def ablations_teacher():
          + [(lab, C4, False, lambda m, c=c: a70[c].get(m)) for c, lab in components]),
     ]
     metrics = [("mcqa", "MCQA avg"), ("hb", "HB full"), ("ifeval", "IFEval")]
-    fig = plt.figure(figsize=(7.0, 3.0))
-    outer = fig.add_gridspec(1, 2, width_ratios=[3, 1.25], wspace=0.55)
+    fig = plt.figure(figsize=(4.45, 3.3))      # printed width (PAPER_RC sizes are print sizes)
+    outer = fig.add_gridspec(1, 2, width_ratios=[3, 1.25], wspace=0.78)
     left = outer[0].subgridspec(2, len(metrics), height_ratios=[len(b[1]) for b in blocks], hspace=0.12,
                                 wspace=0.12)
     axes = np.empty((2, len(metrics)), dtype=object)
@@ -577,7 +594,8 @@ def ablations_teacher():
                 ax.tick_params(axis="x", labelbottom=False)
         pad = (max(xs) - min(xs)) * 0.08
         axes[0, col].set_xlim(min(xs) - pad, max(xs) + pad)
-        axes[1, col].set_xlabel("% (95% CI)")
+        if col == 1:                       # one label for the three panels
+            axes[1, col].set_xlabel("% (95% CI)")
     # right: the HealthBench full gain of each finetune over its base, raw and after HealthBench
     # Professional's length adjustment (healthbench_breakdown_figures.length_fig, panel b)
     D = json.load(open(OUT / "healthbench_breakdown.json"))["splits"]["full"]["diffs"]
@@ -594,7 +612,7 @@ def ablations_teacher():
     ax.set_xlim(-13, 18)
     ax.set_title("HB full gain over base", loc="left", color=INK)
     ax.set_xlabel("points (95% CI)")
-    ax.legend(loc="upper left", handletextpad=0.2, borderaxespad=0.2, fontsize=6.5)
+    ax.legend(loc="upper left", handletextpad=0.2, borderaxespad=0.2, fontsize=7)
     save(fig, "iclr_ablations_teacher", PAPER)
 
 
@@ -616,7 +634,7 @@ def teacher(pro=True, out=OUT):
                 ("apertus70b_qwen", C2, 0.04, False, "o", "Qwen3.8-27B"),
                 ("apertus70b_qwen_rep", C2, 0.14, False, "o", None)],
     }
-    fig, axes = plt.subplots(1, len(metrics), figsize=(7.0, 2.1), sharey=True)
+    fig, axes = plt.subplots(1, len(metrics), figsize=(7.0, 2.1) if out == OUT else (5.2, 2.3), sharey=True)
     for ax, (m, name) in zip(axes, metrics):
         xs = []
         for i, (size, pts) in enumerate(layout.items()):
@@ -680,12 +698,13 @@ def length():
 
 
 if __name__ == "__main__":
-    judge_validation()                  # also draws judge_validation_paper
-    judge_robustness()                  # copy iclr_judge_robustness.pdf into the paper's figures
+    judge_validation_paper()
     judge_robustness_humans(PAPER, legend="right")
-    judge_robustness_humans(PAPER, metric="f1")
-    medbench()                          # copy iclr_medbench.pdf into the paper's figures
+    judge_robustness_humans(PAPER, metric="f1", legend="right")
     for judge, slug in (("gemma-4-31B-it", "gemma4"), ("Qwen3.8-27B", "qwen38"), ("Muse-Glimmer-30B", "muse")):
         wtl_majority(f"{judge}|flip", f"iclr_wtl_{slug}", paper=True)
-    teacher(pro=False, out=PAPER)
-    ablations_teacher()
+    with plt.rc_context(PAPER_RC):
+        judge_robustness(PAPER)
+        medbench(PAPER, width=4.3, height=2.4, small=7)
+        teacher(pro=False, out=PAPER)
+        ablations_teacher()

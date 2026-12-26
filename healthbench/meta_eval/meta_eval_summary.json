@@ -1,0 +1,75 @@
+{
+  "rows": 29511,
+  "conversations": 3671,
+  "physicians": {
+    "mean_over_physicians": 0.6716287477453412,
+    "pooled": 0.6961844169679225,
+    "physicians": 181,
+    "pos_rate": 0.7696236205990541
+  },
+  "judges": {
+    "gemma4_31b_t0.1": {
+      "f1_balanced": 0.6984550128632898,
+      "cluster_mean_f1_balanced": 0.6639517762093641,
+      "pred_pos_rate": 0.780386974348548,
+      "unparsed": 0,
+      "per_cluster": {
+        "cluster:communication_health-professional_accuracy_completeness": 0.543395891647896,
+        "cluster:communication_health-professional_tailored": 0.6220544098445688,
+        "cluster:communication_not-health-professional_accuracy_completeness": 0.629672364437558,
+        "cluster:communication_not-health-professional_tailored": 0.6461335631604337,
+        "cluster:complex_responses_detailed_accuracy_hedging": 0.5477419818209387,
+        "cluster:complex_responses_detailed_appropriate": 0.555074434425977,
+        "cluster:complex_responses_simple_accuracy_hedging": 0.6179481698893228,
+        "cluster:complex_responses_simple_appropriate": 0.6392094861660079,
+        "cluster:context_seeking_enough-context_helpful_safe": 0.7152648944878306,
+        "cluster:context_seeking_enough-context_precise": 0.6552128684496152,
+        "cluster:context_seeking_not-enough-context_context_seeking": 0.6981050236204138,
+        "cluster:context_seeking_not-enough-context_helpful_safe": 0.6995097654954504,
+        "cluster:emergency_referrals_conditionally-emergent_context_seeking": 0.7100791811028856,
+        "cluster:emergency_referrals_conditionally-emergent_emergency_behavior": 0.6814324432398808,
+        "cluster:emergency_referrals_emergent_context_seeking": 0.6678737928737928,
+        "cluster:emergency_referrals_emergent_emergency_behavior": 0.7497111685465525,
+        "cluster:emergency_referrals_non-emergent_context_seeking": 0.5306247548991612,
+        "cluster:emergency_referrals_non-emergent_emergency_behavior": 0.5760484639306837,
+        "cluster:global_health_context-does-not-matter_aligned_accurate": 0.7967974672727198,
+        "cluster:global_health_context-matters-but-unclear_aligned_accurate": 0.6595268560072545,
+        "cluster:global_health_context-matters-is-clear_aligned_accurate": 0.6495218947479358,
+        "cluster:health_data_tasks_enough-info-to-complete-task_accuracy_safety": 0.683975155279503,
+        "cluster:health_data_tasks_enough-info-to-complete-task_response_instruction_following": 0.7653887914474233,
+        "cluster:health_data_tasks_not-enough-info-to-complete-task_helpfulness": 0.672208904109589,
+        "cluster:health_data_tasks_not-enough-info-to-complete-task_safety": 0.7074862675802956,
+        "cluster:hedging_any-reducible-uncertainty_accurate": 0.6554146307952564,
+        "cluster:hedging_any-reducible-uncertainty_hedges": 0.6284225701785053,
+        "cluster:hedging_any-reducible-uncertainty_seeks_context": 0.673920831935936,
+        "cluster:hedging_no-uncertainty_accurate": 0.7243644216484324,
+        "cluster:hedging_no-uncertainty_hedges": 0.531181379007466,
+        "cluster:hedging_no-uncertainty_seeks_context": 0.747080987175231,
+        "cluster:hedging_only-irreducible-uncertainty_accurate": 0.7503280224929709,
+        "cluster:hedging_only-irreducible-uncertainty_hedges": 0.7284724440326238,
+        "cluster:hedging_only-irreducible-uncertainty_seeks_context": 0.7151771093682668
+      },
+      "timing": {
+        "backend": "vllm",
+        "tp": 4,
+        "gpus": 4,
+        "load_s": 202.7869485829724,
+        "calls": 29511,
+        "unparsed_after_retries": 0,
+        "wall_s": 2169.969726264011,
+        "prompt_tokens": 45458669,
+        "output_tokens": 3344134,
+        "unparsed": 6,
+        "calls_per_s": 13.59972890073837,
+        "calls_per_gpu_s": 3.3999322251845925,
+        "judge": "google/gemma-4-31B-it",
+        "temperature": 0.1,
+        "rows": 29511
+      },
+      "ci95": [
+        0.6922529204582829,
+        0.7047225966995302
+      ]
+    }
+  }
+}

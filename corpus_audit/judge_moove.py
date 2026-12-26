@@ -14,7 +14,7 @@ Resumable: rerun the same command, only missing/failed ids are sent.
 Same SEED as the sampling script, so ids line up with samples.json.
 --items judges fixed lists (build_clean_items.py) instead of sampling, one --out per file, and
 leaves samples.json alone. --corpus samples from a data/corpora/<name>/ directory instead of SOURCES,
-and --sample-to writes that sample as an --items file and stops. --categories adds the reviewers' five
+and --sample-to writes that sample as an --items file and stops. --categories adds five
 error categories (CATEGORIES) to the verdict; without it the rubric and output are the July ones.
 
 --backend vllm runs a local judge on a GPU node with the same rubric and output rows; one job loads
@@ -121,7 +121,7 @@ Grade what is written. Do not reward length, citation-like language, or confiden
 In "notes", at most 40 words: justify every score of -1 or -2, and if question_defect is true, name
 the defect first."""
 
-# --categories: the item-level error categories the ICLR reviewers asked for, flagged per item
+# --categories: error categories, flagged per item
 CATEGORIES = ["factual_error", "unsafe_recommendation", "ambiguous_question", "hallucinated_rationale",
               "label_mismatch"]
 

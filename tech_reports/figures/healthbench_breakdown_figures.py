@@ -57,6 +57,8 @@ PAPER_COL = {"theme:emergency_referrals": "Emergency\nreferrals", "theme:context
              "theme:communication": "Commu-\nnication", "theme:complex_responses": "Complex\nresponses",
              "axis:completeness": "Complete-\nness", "axis:communication_quality": "Commun.\nquality",
              "axis:context_awareness": "Context\nawareness", "axis:instruction_following": "Instruction\nfollowing"}
+# the same, one line each, for the paper heatmap's rotated column labels at 7 pt
+PAPER_COL_ROT = {k: v.replace("-\n", "").replace("\n", " ") for k, v in PAPER_COL.items()}
 NEUTRAL = "#f2f1ee"
 DIV = LinearSegmentedColormap.from_list("hbdiv", [C2, NEUTRAL, C1])
 
@@ -71,7 +73,7 @@ def sig(v):
 
 # --- figures ------------------------------------------------------------------------------
 def heatmap(split, groups, name, rows=HEAT_ROWS, vmax=20, title=None, ref_rows=2, width=7.0, fs=6.8,
-            out=OUT, row_h=0.05, title_fs=8, crop=False, wspace=0.04, pad=1.5, show_n=True, rot=40):
+            out=OUT, row_h=0.05, title_fs=8, crop=False, wspace=0.04, pad=1.5, show_n=True, rot=40, cols=None):
     """Paired difference (points) per row and slice; a cell whose 95% interval holds 0 is drawn
     pale with grey text. pad: inches of height beyond the rows; rot=0 sets the column labels flat."""
     D = S(split)["diffs"]
@@ -80,7 +82,9 @@ def heatmap(split, groups, name, rows=HEAT_ROWS, vmax=20, title=None, ref_rows=2
     fig, axes = plt.subplots(1, len(groups), figsize=(width, row_h * fs * len(rows) + pad),
                              gridspec_kw={"width_ratios": widths, "wspace": wspace})
     axes = np.atleast_1d(axes)
+    relabel = cols or {}
     for gi, (ax, (gname, cols)) in enumerate(zip(axes, groups)):
+        cols = [(m, relabel.get(m, lab)) for m, lab in cols]
         img = np.ones((len(rows), len(cols), 3))
         for i, (pk, _) in enumerate(rows):
             for j, (m, _) in enumerate(cols):
@@ -179,11 +183,11 @@ def length_fig(width=7.2, name="hb_length", out=OUT, pro=True):
         a.plot(x1, y1, "o", ms=5, color=C1, mec="white", mew=1, zorder=3)
         dx, dy, ha = off[b]
         a.annotate(SHORT[b], (x1, y1), xytext=(dx, dy), textcoords="offset points",
-                   fontsize=plt.rcParams["font.size"] * 0.8,
+                   fontsize=plt.rcParams["font.size"] * (1 if out == PAPER else 0.8),
                    color=INK2, ha=ha)
     a.plot(sc["medgemma"]["words"][0], sc["medgemma"]["overall"][0], "D", ms=4, color=C2, mec="white")
     a.annotate("MedGemma-27B", (sc["medgemma"]["words"][0], sc["medgemma"]["overall"][0]),
-               xytext=(-2, -9), textcoords="offset points", fontsize=plt.rcParams["font.size"] * 0.8,
+               xytext=(-2, -9), textcoords="offset points", fontsize=plt.rcParams["font.size"] * (1 if out == PAPER else 0.8),
                color=INK2, ha="right")
     a.set_xticks([0, 250, 500, 750, 1000])
     a.set_xlabel("mean answer length (words)")
@@ -368,19 +372,20 @@ def main():
     theme_groups = [("Overall", OVERALL), ("Theme", THEMES), ("Rubric axis", AXES), ("Rubric level", LEVELS)]
     # the paper's copies, drawn at its text width (5.5 in) so they are not scaled down.
     # Figure 5 is kept short: no Overall column (Figures 1 and 3 have it) or rubric-level group, rows
-    # named by base (the caption says finetune - base), flat two-line column labels without n
+    # named by base (the caption says finetune - base), one-line rotated column labels without n
     paper_rows = HEAT_ROWS[:-2] + [("medgemma-gemma27b", "MedGemma-27B")]
     paper_groups = [(g, [(m, PAPER_COL.get(m, lab)) for m, lab in cols]) for g, cols in theme_groups[1:-1]]
-    heatmap("full", paper_groups, "hb_heatmap_full_paper", rows=paper_rows, ref_rows=1, width=5.9, fs=5.0,
-            out=PAPER, row_h=0.028, title_fs=6.2, crop=True, wspace=0.035, pad=0.55, show_n=False, rot=0)
-    small = {k: v * 0.8 for k, v in plt.rcParams.items()
-             if k in ("font.size", "axes.titlesize", "axes.labelsize", "xtick.labelsize", "ytick.labelsize",
-                      "legend.fontsize")}
-    with plt.rc_context(small):
-        length_fig(width=5.5, name="hb_length_paper", out=PAPER, pro=False)
+    heatmap("full", paper_groups, "hb_heatmap_full_paper", rows=paper_rows, ref_rows=1, width=5.75, fs=7.0,
+            out=PAPER, row_h=0.028, title_fs=8, crop=True, wspace=0.035, pad=0.6, show_n=False, rot=35, cols=PAPER_COL_ROT)
+    # printed width, print-size text: nothing below 7 pt
+    paper_rc = {"font.size": 7.5, "axes.titlesize": 8, "axes.labelsize": 7.5, "xtick.labelsize": 7,
+                "ytick.labelsize": 7.5, "legend.fontsize": 7.5}
+    with plt.rc_context(paper_rc):
+        length_fig(width=5.3, name="hb_length_paper", out=PAPER, pro=False)
     length_table("length")                                                       # tab:hb_length
     breakdown_table("physician_agreed_category:", "categories", category_label)  # tab:hb_consensus
     print("figures and tables written to", OUT)
+
 
 if __name__ == "__main__":
     main()

@@ -5,7 +5,7 @@
 Numbers for the MeditronFO head-to-heads (against MedGemma, and against
 each base for iclr_clean_reproduction.tex) of
 tech_reports/judge_eval_unanimous576.tex, from the auto_moove.py outputs in
-auto_moove/results/unanimous576/ (login node, no GPU).
+auto_moove/results/unanimous576_nosys/ (login node, no GPU).
 
 .venv/bin/python auto_moove/unanimous576_h2h_tables.py
 
@@ -23,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 
-RESULTS = Path(__file__).resolve().parent / "results" / "unanimous576"
+RESULTS = Path(__file__).resolve().parent / "results" / "unanimous576_nosys"
 SIMILAR = (0.8, 1.25)        # word ratio treated as "similar length"
 SCORE = {"1": 1.0, "12": 0.5, "2": 0.0}
 rng = np.random.default_rng(0)

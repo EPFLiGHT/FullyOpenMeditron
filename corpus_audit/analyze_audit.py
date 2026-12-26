@@ -3,7 +3,7 @@
 
     python analyze_audit.py meditronfo_audit_2026-07-25.csv
 
-Prints the numbers for the meta-review rebuttal: defect rate per subset with CIs,
+Prints the audit numbers: defect rate per subset with CIs,
 human-vs-LLM agreement per criterion, and how well the LLM judge stands in for the
 clinician's accept/reject decision. Stdlib only, no pandas.
 """

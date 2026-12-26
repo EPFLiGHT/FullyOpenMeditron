@@ -1,0 +1,176 @@
+{
+ "full_moove": "data/moove/full_moove.jsonl",
+ "judge": "google/gemma-4-31B-it",
+ "models": {
+  "a70_base": {
+   "path": "swiss-ai/Apertus-70B-Instruct-2509",
+   "tp": 2
+  },
+  "a70_mfo": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_16n",
+   "tp": 2
+  },
+  "olmo_base": {
+   "path": "allenai/OLMo-2-0325-32B-SFT"
+  },
+  "olmo_mfo": {
+   "path": "$SCRATCH/meditronfo/models/olmo_2_32b_meditronFO_gptoss_v1"
+  },
+  "e22_base": {
+   "path": "utter-project/EuroLLM-22B-Instruct-2512"
+  },
+  "e22_mfo": {
+   "path": "$SCRATCH/meditronfo/models/euro_llm_22b_meditronFO_gptoss_v1"
+  },
+  "a8_base": {
+   "path": "swiss-ai/Apertus-8B-Instruct-2509"
+  },
+  "a8_mfo": {
+   "path": "$SCRATCH/meditronfo/models/apertus_8b_meditronFO_gptoss_v1"
+  },
+  "medgemma": {
+   "path": "google/medgemma-27b-text-it"
+  },
+  "gemma_mfo": {
+   "path": "$SCRATCH/meditronfo/models/gemma_3_27b_meditronFO_gptoss_v1"
+  },
+  "a70_no_curated": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_curated_qa",
+   "tp": 2
+  },
+  "a70_no_synqa": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_synthetic_qa",
+   "tp": 2
+  },
+  "a70_no_guidelines": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_guidelines_qa",
+   "tp": 2
+  },
+  "a70_no_vignettes": {
+   "path": "$SCRATCH/meditronfo/models/apertus_70b_meditronFO_gptoss_v1_no_synthetic_moove",
+   "tp": 2
+  },
+  "gemma_base": {
+   "path": "google/gemma-3-27b-it"
+  }
+ },
+ "pairs": {
+  "p_a70": [
+   "a70_base",
+   "a70_mfo"
+  ],
+  "p_a8": [
+   "a8_base",
+   "a8_mfo"
+  ],
+  "p_olmo": [
+   "olmo_base",
+   "olmo_mfo"
+  ],
+  "p_e22": [
+   "e22_base",
+   "e22_mfo"
+  ],
+  "p_gemma_base": [
+   "gemma_base",
+   "gemma_mfo"
+  ],
+  "p_medgemma": [
+   "medgemma",
+   "gemma_mfo"
+  ],
+  "p_a70_medgemma": [
+   "medgemma",
+   "a70_mfo"
+  ],
+  "p_gemmait_medgemma": [
+   "medgemma",
+   "gemma_base"
+  ],
+  "abl_no_curated": [
+   "a70_base",
+   "a70_no_curated"
+  ],
+  "abl_no_synqa": [
+   "a70_base",
+   "a70_no_synqa"
+  ],
+  "abl_no_guidelines": [
+   "a70_base",
+   "a70_no_guidelines"
+  ],
+  "abl_no_vignettes": [
+   "a70_base",
+   "a70_no_vignettes"
+  ]
+ },
+ "stages": [
+  {
+   "gen": [
+    "a70_base",
+    "a70_mfo",
+    "a8_base",
+    "a8_mfo",
+    "olmo_base",
+    "olmo_mfo",
+    "e22_base",
+    "e22_mfo",
+    "gemma_base",
+    "gemma_mfo",
+    "medgemma"
+   ]
+  },
+  {
+   "ext": [
+    "a70_base",
+    "a70_mfo",
+    "a8_base",
+    "a8_mfo",
+    "olmo_base",
+    "olmo_mfo",
+    "e22_base",
+    "e22_mfo",
+    "gemma_base",
+    "gemma_mfo",
+    "medgemma"
+   ]
+  },
+  {
+   "judge": [
+    "val",
+    "p_a70",
+    "p_a8",
+    "p_olmo",
+    "p_e22",
+    "p_gemma_base",
+    "p_medgemma",
+    "p_a70_medgemma",
+    "p_gemmait_medgemma"
+   ]
+  },
+  {
+   "gen": [
+    "a70_no_curated",
+    "a70_no_synqa",
+    "a70_no_guidelines",
+    "a70_no_vignettes"
+   ]
+  },
+  {
+   "ext": [
+    "a70_no_curated",
+    "a70_no_synqa",
+    "a70_no_guidelines",
+    "a70_no_vignettes"
+   ]
+  },
+  {
+   "judge": [
+    "abl_no_curated",
+    "abl_no_synqa",
+    "abl_no_guidelines",
+    "abl_no_vignettes"
+   ]
+  }
+ ]
+}
